@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard - SRMS</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    min-height:100vh;
+}
+
+/* Floating bubbles background */
+.background-bubbles{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:1;
+    pointer-events:none;
+}
+.bubble{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    animation:float 10s ease-in-out infinite;
+}
+.bubble:nth-child(1){width:120px;height:120px;left:10%}
+.bubble:nth-child(2){width:80px;height:80px;left:70%;animation-delay:3s}
+.bubble:nth-child(3){width:100px;height:100px;left:40%;animation-delay:6s}
+
+@keyframes float{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-40px)}
+}
+
+/* Header */
+.header{color:white;padding:20px;z-index:10;position:relative}
+.header-content{
+    max-width:1200px;margin:auto;
+    display:flex;justify-content:space-between;align-items:center
+}
+.bubble-btn{
+    background:rgba(255,255,255,0.2);
+    padding:10px 20px;border-radius:25px;
+    text-decoration:none;color:white;
+    transition:.3s;
+}
+.bubble-btn:hover{background:rgba(255,255,255,0.35);transform:translateY(-2px)}
+
+/* Container */
+.container{max-width:1200px;margin:30px auto;padding:0 20px;z-index:10;position:relative}
+
+/* Welcome card */
+.welcome-bubble{
+    background:rgba(255,255,255,0.95);
+    border-radius:30px;padding:40px;
+    display:flex;align-items:center;gap:30px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.1);
+}
+.student-avatar{
+    width:110px;height:110px;border-radius:50%;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-size:2.8rem;font-weight:bold;
+}
+.welcome-bubble h2{
+    font-size:2.2rem;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* Cards */
+.card{
+    background:rgba(255,255,255,0.95);
+    border-radius:25px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.1);
+    margin-top:30px;
+}
+.card-header{padding:20px;border-bottom:1px solid #eee}
+.card-content{padding:25px}
+
+/* Info grid */
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+}
+.info-bubble{
+    background:white;border-radius:15px;padding:18px;
+    text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+.info-label{color:#777;font-size:.9rem}
+.info-value{font-weight:600;margin-top:5px}
+
+/* ===== NEW ROUND QUICK BUBBLES ===== */
+
+.quick-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+}
+
+.quick-bubble{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.95);
+    text-decoration:none;
+    color:#333;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 12px 30px rgba(0,0,0,0.15);
+    transition:.35s;
+    position:relative;
+    overflow:hidden;
+}
+
+.quick-bubble::before{
+    content:'';
+    position:absolute;
+    width:0;height:0;
+    border-radius:50%;
+    background:rgba(102,126,234,0.2);
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    transition:.5s;
+}
+.quick-bubble:hover::before{width:220px;height:220px}
+.quick-bubble:hover{
+    transform:translateY(-8px) scale(1.05);
+    box-shadow:0 20px 45px rgba(102,126,234,0.4);
+}
+.quick-icon{font-size:2rem;margin-bottom:6px}
+
+/* Dynamic Sections */
+.section-box{
+    margin-top:25px;
+    animation: fadeIn 0.3s ease-in;
+}
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+/* Results Progress Bars */
+.results-grid{display:grid;gap:15px;margin-top:15px}
+.result-item p{margin:0 0 5px 0}
+.progress-bar{
+    width:100%;height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden
+}
+.progress-fill{
+    height:100%;background:linear-gradient(90deg,#667eea,#764ba2);transition:width 0.3s ease
+}
+
+/* Fee Progress */
+.fee-progress{margin-top:15px}
+.fee-progress-bar{
+    width:100%;height:12px;background:#e0e0e0;border-radius:6px;overflow:hidden;margin-bottom:5px
+}
+.fee-progress-fill{
+    height:100%;background:linear-gradient(90deg,#28a745,#20c997);transition:width 0.3s ease
+}
+.pay-btn{
+    background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;margin-top:15px;transition:transform 0.2s
+}
+.pay-btn:hover{transform:translateY(-2px)}
+
+/* Assignments */
+.assignment-list{display:grid;gap:15px;margin-top:15px}
+.assignment-item{
+    background:#f8f9fa;padding:15px;border-radius:10px;border-left:4px solid #667eea;display:flex;justify-content:space-between;align-items:center
+}
+.assignment-item p{margin:0}
+.status{
+    padding:4px 12px;border-radius:12px;font-size:0.8rem;font-weight:500
+}
+.status.pending{background:#fff3cd;color:#856404}
+.status.submitted{background:#d4edda;color:#155724}
+
+/* Help Section */
+.help-section{margin-bottom:20px}
+.contact-form textarea{
+    width:100%;padding:10px;border:1px solid #ddd;border-radius:5px;margin-bottom:10px;resize:vertical
+}
+.contact-form button{
+    background:#667eea;color:white;border:none;padding:8px 16px;border-radius:5px;cursor:pointer
+}
+
+/* Header Styles */
+.header-actions{
+    display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.header-buttons{
+    display:flex;gap:15px;align-items:center
+}
+.header-actions span{
+    font-size:1.1rem;color:#667eea;font-weight:500
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="background-bubbles">
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+</div>
+
+<div class="header">
+<div class="header-content">
+<h1>Student Dashboard</h1>
+<div class="header-actions">
+<span>Welcome, <%= student.name %></span>
+<div class="header-buttons">
+<a href="/" class="quick-bubble" style="width:80px;height:80px;font-size:0.8rem;">
+<div class="quick-icon">🏠</div>Home</a>
+<a href="#" class="quick-bubble" onclick="logout()" style="width:80px;height:80px;font-size:0.8rem;">
+<div class="quick-icon">🚪</div>Logout</a>
+</div>
+</div>
+</div>
+</div>
+
+<div class="container">
+
+<!-- Welcome -->
+<div class="welcome-bubble">
+<div class="student-avatar">
+<%= student.name.charAt(0).toUpperCase() %>
+</div>
+<div>
+<h2>Welcome back, <%= student.name %> 👋</h2>
+<p>Your student dashboard overview</p>
+</div>
+</div>
+
+<!-- Info -->
+<div class="card">
+<div class="card-header"><h3>My Information</h3></div>
+<div class="card-content">
+<div class="info-grid">
+<div class="info-bubble"><div class="info-label">Name</div><div class="info-value"><%= student.name %></div></div>
+<div class="info-bubble"><div class="info-label">Email</div><div class="info-value"><%= student.email %></div></div>
+<div class="info-bubble"><div class="info-label">Phone</div><div class="info-value"><%= student.contact || 'N/A' %></div></div>
+<div class="info-bubble"><div class="info-label">City</div><div class="info-value"><%= student.city || 'N/A' %></div></div>
+</div>
+</div>
+</div>
+
+<!-- QUICK ACCESS -->
+<div class="card">
+<div class="card-header"><h3>Quick Access</h3></div>
+<div class="card-content">
+<div class="quick-actions">
+
+<a href="#" class="quick-bubble" onclick="showSection('profile')">
+<div class="quick-icon">👤</div>
+Profile
+</a>
+
+<a href="#" class="quick-bubble" onclick="showSection('attendance')">
+<div class="quick-icon">📅</div>
+Attendance
+</a>
+
+<a href="#" class="quick-bubble" onclick="showSection('results')">
+<div class="quick-icon">📊</div>
+Results
+</a>
+
+<a href="#" class="quick-bubble" onclick="showSection('fees')">
+<div class="quick-icon">💳</div>
+Fees
+</a>
+
+<a href="#" class="quick-bubble" onclick="showSection('assignments')">
+<div class="quick-icon">📚</div>
+Assignments
+</a>
+
+<a href="#" class="quick-bubble" onclick="showSection('help')">
+<div class="quick-icon">💬</div>
+Help
+</a>
+
+</div>
+</div>
+</div>
+
+<!-- ===== DYNAMIC CONTENT AREA ===== -->
+
+<div id="profile" class="card section-box">
+    <div class="card-header"><h3>Profile</h3></div>
+    <div class="card-content">
+        <p><strong>Name:</strong> <%= student.name %></p>
+        <p><strong>Email:</strong> <%= student.email %></p>
+        <p><strong>Phone:</strong> <%= student.contact || 'N/A' %></p>
+        <p><strong>City:</strong> <%= student.city || 'N/A' %></p>
+        <p><strong>Member Since:</strong> <%= new Date(student.createdAt).toLocaleDateString() %></p>
+    </div>
+</div>
+
+<div id="attendance" class="card section-box" style="display:none">
+    <div class="card-header"><h3>College Attendance</h3></div>
+    <div class="card-content">
+        <% if(student.attendance && student.attendance.totalDays > 0){ %>
+            <p><strong>Total Working Days:</strong> <%= student.attendance.totalDays %></p>
+            <p><strong>Days Present:</strong> <%= student.attendance.presentDays %></p>
+            
+            <% 
+            console.log("Attendance data:", student.attendance);
+            const present = student.attendance.presentDays;
+            const total = student.attendance.totalDays;
+            const percentage = ((present / total) * 100).toFixed(1);
+            console.log("Calculated percentage:", percentage);
+            %>
+            
+            <h3 style="margin-top:15px; color:#667eea; font-size:1.5rem;">
+                Attendance: <%= percentage %>%
+            </h3>
+            
+            <% if(percentage < 75){ %>
+                <p style="color:red; margin-top:10px;">⚠️ Attendance below required level (75%)</p>
+            <% } else { %>
+                <p style="color:green; margin-top:10px;">✅ Good attendance</p>
+            <% } %>
+        <% } else { %>
+            <p>Attendance data not available</p>
+            <% console.log("No attendance data found for student:", student.name); %>
+        <% } %>
+    </div>
+</div>
+
+<div id="results" class="card section-box" style="display:none">
+    <div class="card-header"><h3>Academic Results</h3></div>
+    <div class="card-content">
+        <% if(student.results && student.results.length > 0){ %>
+            <div class="results-grid">
+                <% student.results.forEach(result => { %>
+                    <div class="result-item">
+                        <p><strong><%= result.subject %>:</strong> <%= result.marks %>/<%= result.totalMarks %> (<%= result.grade %>)</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:<%= (result.marks/result.totalMarks)*100 %>%"></div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+            
+            <% 
+            const totalMarks = student.results.reduce((sum, r) => sum + r.marks, 0);
+            const maxMarks = student.results.reduce((sum, r) => sum + r.totalMarks, 0);
+            const percentage = maxMarks > 0 ? ((totalMarks/maxMarks)*100).toFixed(1) : 0;
+            const gpa = (percentage/25).toFixed(2); // Simple GPA calculation
+            %>
+            
+            <p style="margin-top:15px;"><strong>Overall Percentage:</strong> <%= percentage %>%</p>
+            <p><strong>GPA:</strong> <%= gpa %> / 4.0</p>
+        <% } else { %>
+            <p>Results not available yet</p>
+        <% } %>
+    </div>
+</div>
+
+<div id="fees" class="card section-box" style="display:none">
+    <div class="card-header"><h3>Fee Status</h3></div>
+    <div class="card-content">
+        <% if(student.fees){ %>
+            <p><strong>Total Fee:</strong> ₹<%= student.fees.totalFee.toLocaleString() %></p>
+            <p><strong>Paid:</strong> ₹<%= student.fees.paidAmount.toLocaleString() %></p>
+            <p style="color:<%= student.fees.pendingAmount > 0 ? 'red' : 'green' %>;">
+                <strong>Pending:</strong> ₹<%= student.fees.pendingAmount.toLocaleString() %>
+            </p>
+            
+            <% 
+            const paidPercentage = student.fees.totalFee > 0 ? ((student.fees.paidAmount/student.fees.totalFee)*100) : 0;
+            %>
+            
+            <div class="fee-progress">
+                <div class="fee-progress-bar">
+                    <div class="fee-progress-fill" style="width:<%= paidPercentage %>%%"></div>
+                </div>
+                <p><%= paidPercentage.toFixed(1) %>% Paid</p>
+            </div>
+            
+            <% if(student.fees.pendingAmount > 0){ %>
+                <button class="pay-btn" onclick="alert('Redirecting to payment gateway...')">
+                    Pay Pending Fees (₹<%= student.fees.pendingAmount.toLocaleString() %>)
+                </button>
+            <% } else { %>
+                <p style="color:green; margin-top:15px;">✅ All fees paid</p>
+            <% } %>
+            
+            <% if(student.fees.paymentHistory && student.fees.paymentHistory.length > 0){ %>
+                <h4 style="margin-top:20px;">Payment History</h4>
+                <% student.fees.paymentHistory.forEach(payment => { %>
+                    <p><small>₹<%= payment.amount %> - <%= new Date(payment.date).toLocaleDateString() %> (<%= payment.method %>)</small></p>
+                <% }) %>
+            <% } %>
+        <% } else { %>
+            <p>Fee information not available</p>
+        <% } %>
+    </div>
+</div>
+
+<div id="assignments" class="card section-box" style="display:none">
+    <div class="card-header"><h3>Assignments</h3></div>
+    <div class="card-content">
+        <% if(student.assignments && student.assignments.length > 0){ %>
+            <div class="assignment-list">
+                <% student.assignments.forEach(assignment => { %>
+                    <div class="assignment-item">
+                        <div>
+                            <p><strong><%= assignment.title %></strong></p>
+                            <p>Due: <%= new Date(assignment.dueDate).toLocaleDateString() %></p>
+                            <% if(assignment.submittedDate){ %>
+                                <p>Submitted: <%= new Date(assignment.submittedDate).toLocaleDateString() %></p>
+                            <% } %>
+                            <% if(assignment.marks){ %>
+                                <p>Marks: <%= assignment.marks %></p>
+                            <% } %>
+                        </div>
+                        <span class="status <%= assignment.status.toLowerCase() %>"><%= assignment.status %></span>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <p>No assignments assigned yet</p>
+        <% } %>
+    </div>
+</div>
+
+<div id="help" class="card section-box" style="display:none">
+    <div class="card-header"><h3>Help & Support</h3></div>
+    <div class="card-content">
+        <div class="help-section">
+            <p><strong>📧 Admin Email:</strong> admin@srms.edu</p>
+            <p><strong>📞 Admin Phone:</strong> +91-98765-43210</p>
+            <p><strong>🏢 Office Hours:</strong> Mon-Fri, 9:00 AM - 5:00 PM</p>
+            <p><strong>💬 Support:</strong> help@srms.edu</p>
+        </div>
+        
+        <div class="contact-form">
+            <h4>Quick Message</h4>
+            <textarea placeholder="Type your message here..." rows="4"></textarea>
+            <button onclick="alert('Message sent to admin!')">Send Message</button>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+function showSection(id){
+    // hide all sections
+    document.querySelectorAll(".section-box")
+        .forEach(sec => sec.style.display="none");
+
+    // show selected
+    const selectedSection = document.getElementById(id);
+    selectedSection.style.display="block";
+
+    // Smooth scroll to section with delay to ensure it's visible
+    setTimeout(() => {
+        selectedSection.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start'  // Scroll to top of section
+        });
+    }, 100);
+}
+</script>
+
+</div>
+
+<script>
+async function logout(){
+    try{
+        const res = await fetch('/logout',{method:'POST'});
+        const data = await res.json();
+        if(data.success){window.location='/'}
+    }catch(e){window.location='/'}
+}
+</script>
+
+</body>
+</html>

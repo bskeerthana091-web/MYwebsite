@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Log - SRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .background-bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 12s ease-in-out infinite;
+        }
+        .bubble:nth-child(1) {
+            width: 150px;
+            height: 150px;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        .bubble:nth-child(2) {
+            width: 100px;
+            height: 100px;
+            left: 75%;
+            animation-delay: 3s;
+        }
+        .bubble:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            left: 50%;
+            animation-delay: 6s;
+        }
+        .bubble:nth-child(4) {
+            width: 120px;
+            height: 120px;
+            left: 90%;
+            animation-delay: 2s;
+        }
+        .bubble:nth-child(5) {
+            width: 60px;
+            height: 60px;
+            left: 30%;
+            animation-delay: 4s;
+        }
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-50px) rotate(180deg);
+            }
+        }
+        .header {
+            color: white;
+            padding: 20px 0;
+            position: relative;
+            z-index: 10;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .bubble-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        .bubble-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .bubble-btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+        .bubble-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .nav-bubble {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-bubble::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .nav-bubble:hover::before {
+            width: 150px;
+            height: 150px;
+        }
+        .nav-bubble:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 45px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        .filter-form {
+            padding: 25px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label {
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .form-group select {
+            padding: 10px 15px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        .filter-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .filter-bubble::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .filter-bubble:hover::before {
+            width: 150px;
+            height: 150px;
+        }
+        .filter-bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .activity-table {
+            padding: 0 20px 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.15);
+            font-size: 0.85rem;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.08);
+            color: #555;
+            font-weight: 500;
+        }
+        tr:hover {
+            background: rgba(102, 126, 234, 0.03);
+            transform: translateX(3px);
+            transition: all 0.3s ease;
+        }
+        .action-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .action-badge.login {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .action-badge.logout {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+        .action-badge.create {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+        }
+        .action-badge.edit {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            color: #333;
+        }
+        .action-badge.delete {
+            background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+            color: white;
+        }
+        .user-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .user-badge.admin-badge {
+            background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);
+            color: white;
+        }
+        .user-badge.student-badge {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+        .timestamp {
+            color: #888;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .no-activities {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+            font-style: italic;
+        }
+        .no-activities h3 {
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            gap: 10px;
+        }
+        .pagination-bubble {
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .pagination-bubble:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .pagination-bubble.active {
+            background: rgba(255,255,255,0.4);
+            border-color: white;
+        }
+        .pagination-bubble.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-bubbles">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <h1>Activity Log</h1>
+            <div class="user-info">
+                <a href="#" class="bubble-btn" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-links">
+            <a href="/" class="nav-bubble">🏠 Home</a>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Activity Log</h2>
+            
+            <% if (!action && !userType) { %>
+                <div style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%); padding: 15px; border-radius: 15px; margin-bottom: 20px; border-left: 4px solid #ffc107;">
+                    <p style="margin: 0; color: #856404; font-weight: 500;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Login and logout activities are hidden by default to reduce noise. 
+                        Use the filter below to view them if needed.
+                    </p>
+                </div>
+            <% } %>
+            
+            <form method="GET" action="/activity-log" class="filter-form">
+                <div class="form-group">
+                    <label for="userType">User Type</label>
+                    <select name="userType" id="userType">
+                        <option value="">All Users</option>
+                        <option value="Admin" <%= userType === 'Admin' ? 'selected' : '' %>>Admin</option>
+                        <option value="Student" <%= userType === 'Student' ? 'selected' : '' %>>Student</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="action">Action</label>
+                    <select name="action" id="action">
+                        <option value="">All Actions (No Login/Logout)</option>
+                        <option value="LOGIN" <%= action === 'LOGIN' ? 'selected' : '' %>>Login</option>
+                        <option value="LOGOUT" <%= action === 'LOGOUT' ? 'selected' : '' %>>Logout</option>
+                        <option value="CREATE" <%= action === 'CREATE' ? 'selected' : '' %>>Create</option>
+                        <option value="EDIT" <%= action === 'EDIT' ? 'selected' : '' %>>Edit</option>
+                        <option value="DELETE" <%= action === 'DELETE' ? 'selected' : '' %>>Delete</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="filter-bubble">Filter Activities</button>
+                <a href="/activity-log" class="filter-bubble" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); margin-left: 10px;">
+                    <i class="fas fa-times me-2"></i>Clear Filters
+                </a>
+            </form>
+
+            <div class="activity-table">
+                <% if (activities && activities.length > 0) { %>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Student Name</th>
+                                <th>Performed By</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% activities.forEach(activity => { %>
+                                <tr>
+                                    <td>
+                                        <span class="action-badge <%= activity.action.toLowerCase() %>">
+                                            <%= activity.action %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (activity.isConsolidated) { %>
+                                            <%= activity.userId.name %>
+                                        <% } else if (activity.description.includes('student')) { %>
+                                            <% 
+                                            // Extract student name from various description formats
+                                            let studentName = 'N/A';
+                                            if (activity.description.includes('Created student')) {
+                                                studentName = activity.description.replace('Created student ', '');
+                                            } else if (activity.description.includes('Updated student')) {
+                                                studentName = activity.description.replace('Updated student ', '');
+                                            } else if (activity.description.includes('Deleted student')) {
+                                                studentName = activity.description.replace('Deleted student ', '');
+                                            } else if (activity.description.includes('student')) {
+                                                // Generic extraction - get everything after 'student '
+                                                const parts = activity.description.split('student ');
+                                                if (parts.length > 1) {
+                                                    studentName = parts[1];
+                                                }
+                                            }
+                                            %>
+                                            <%= studentName %>
+                                        <% } else { %>
+                                            N/A
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <span class="user-badge <%= activity.userType.toLowerCase() %>-badge">
+                                            <%= activity.userId ? (activity.userId.username || activity.userId.name) : activity.userType %>
+                                        </span>
+                                    </td>
+                                    <td class="timestamp">
+                                        <% if (activity.isConsolidated) { %>
+                                            <div>
+                                                <strong>Last Login:</strong> <%= new Date(activity.lastLogin).toLocaleString() %>
+                                            </div>
+                                            <div style="font-size: 0.85rem; color: #666; margin-top: 3px;">
+                                                <strong>First Login:</strong> <%= new Date(activity.firstLogin).toLocaleString() %>
+                                            </div>
+                                            <div style="font-size: 0.85rem; color: #667eea; margin-top: 3px; font-weight: 600;">
+                                                <i class="fas fa-chart-line me-1"></i>
+                                                Total Logins: <%= activity.loginCount %>
+                                            </div>
+                                        <% } else { %>
+                                            <%= new Date(activity.timestamp).toLocaleString() %>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                                <% if (activity.isConsolidated) { %>
+                                    <tr style="background-color: rgba(102, 126, 234, 0.05);">
+                                        <td colspan="4" style="padding: 8px 15px; font-size: 0.9rem; color: #666;">
+                                            <i class="fas fa-info-circle me-2" style="color: #667eea;"></i>
+                                            <strong>Consolidated Login Summary:</strong> This student has logged in <%= activity.loginCount %> times. 
+                                            Individual login entries are hidden to reduce clutter.
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <div class="no-activities">
+                        <% if (!action && !userType) { %>
+                            <h3>No Activities Found</h3>
+                            <p>There are no CREATE, EDIT, or DELETE activities logged. Login/logout activities are hidden by default to reduce noise.</p>
+                        <% } else { %>
+                            <h3>No Activities Found</h3>
+                            <p>There are no activities logged matching your criteria.</p>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% if (page > 1) { %>
+                    <a href="?page=<%= page - 1 %>&userType=<%= userType %>&action=<%= action %>" class="pagination-bubble">← Previous</a>
+                <% } else { %>
+                    <span class="pagination-bubble disabled">← Previous</span>
+                <% } %>
+                
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                    <a href="?page=<%= i %>&userType=<%= userType %>&action=<%= action %>" 
+                       class="pagination-bubble <%= i === page ? 'active' : '' %>">
+                        <%= i %>
+                    </a>
+                <% } %>
+                
+                <% if (page < totalPages) { %>
+                    <a href="?page=<%= page + 1 %>&userType=<%= userType %>&action=<%= action %>" class="pagination-bubble">Next →</a>
+                <% } else { %>
+                    <span class="pagination-bubble disabled">Next →</span>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        async function logout() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>
